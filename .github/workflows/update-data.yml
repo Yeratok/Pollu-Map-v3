@@ -1,0 +1,36 @@
+name: Update air quality data
+
+on:
+  schedule:
+    - cron: "17 23 * * *"   # daily, 04:17 Almaty time (AirData.kz updates around 03:05)
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install pandas numpy
+
+      - name: Download Almaty PM2.5 from AirData.kz
+        run: curl -fsSL -o pm25.csv.gz https://raw.githubusercontent.com/qazybekb/AirDatakz-OpenData/main/almaty/pm25.csv.gz
+
+      - name: Build data/almaty.json
+        run: python scripts/build_data.py pm25.csv.gz data/almaty.json
+
+      - name: Save if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/almaty.json
+          git diff --cached --quiet || git commit -m "Update air quality data"
+          git push
