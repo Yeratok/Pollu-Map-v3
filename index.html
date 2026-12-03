@@ -1,417 +1,354 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pollu-Map AI Heatmap | INFOMATRIX 2026</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; }
-        .infomatrix-bar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px; text-align: center; font-weight: bold; letter-spacing: 1px; }
-        .main-header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-        .logo-area { display: flex; align-items: center; gap: 15px; }
-        .logo { width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; }
-        .title h1 { color: #2c3e50; font-size: 24px; }
-        .title p { color: #7f8c8d; font-size: 14px; }
-        .badge { background: #ffd700; color: #2c3e50; padding: 8px 15px; border-radius: 20px; font-weight: bold; font-size: 14px; }
-        .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
-        
-        /* Heatmap Container */
-        .heatmap-container { background: white; border-radius: 15px; padding: 20px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        .heatmap-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .ai-badge { background: #667eea; color: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; display: flex; align-items: center; gap: 5px; }
-        .ai-badge::before { content: '🧠'; }
-        
-        /* Canvas for Heatmap */
-        #heatmapCanvas { width: 100%; height: 500px; background: #1a2634; border-radius: 10px; position: relative; cursor: crosshair; }
-        .canvas-wrapper { position: relative; }
-        .sensor-point { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: white; border: 2px solid #000; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
-        .sensor-point::after { content: attr(data-value); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; white-space: nowrap; display: none; }
-        .sensor-point:hover::after { display: block; }
-        
-        /* Legend */
-        .legend { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; flex-wrap: wrap; gap: 20px; }
-        .legend-gradient { display: flex; align-items: center; gap: 20px; }
-        .gradient-bar { width: 300px; height: 30px; background: linear-gradient(to right, #4CAF50, #FFC107, #f44336, #9b59b6); border-radius: 5px; }
-        .legend-labels { display: flex; justify-content: space-between; width: 300px; font-size: 12px; }
-        .legend-item { display: flex; align-items: center; gap: 5px; }
-        
-        /* Stats Grid */
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 25px 0; }
-        .stat-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
-        .stat-value { font-size: 36px; font-weight: bold; color: #2c3e50; }
-        .stat-label { color: #7f8c8d; margin-top: 5px; }
-        .stat-desc { font-size: 12px; color: #27ae60; margin-top: 5px; }
-        
-        /* AI Insights */
-        .insights-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 25px 0; }
-        .insight-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .insight-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #2c3e50; display: flex; align-items: center; gap: 10px; }
-        .hotspot-item { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #f44336; }
-        .pattern-item { background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; }
-        
-        /* Comparison Table */
-        .comparison-section { background: white; border-radius: 15px; padding: 30px; margin: 25px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        table { width: 100%; border-collapse: collapse; }
-        th { background: #2c3e50; color: white; padding: 15px; text-align: left; }
-        td { padding: 15px; border-bottom: 1px solid #ecf0f1; }
-        .winner { background: #27ae60; color: white; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
-        
-        .footer { background: #2c3e50; color: white; text-align: center; padding: 30px; margin-top: 40px; }
-        
-        @media (max-width: 968px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .insights-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pollu-Map · Almaty air quality with tested estimates</title>
+<meta name="description" content="Real PM2.5 readings from about 140 sensors in Almaty, estimates between sensors and a 24-hour forecast, each with its measured error.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --bg: #f6f7f8; --surface: #ffffff; --ink: #191919; --ink-2: #5c5c5c; --line: #e3e5e8;
+    --accent: #257de0; --warn-bg: #fff4d6; --warn-ink: #6b4b00; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111213; --surface: #191919; --ink: #efefef; --ink-2: #a3a3a3; --line: #2c2e31;
+            --accent: #338ced; --warn-bg: #3a2f10; --warn-ink: #f5d88a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 16px 8px; max-width: 1100px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 16px 40px; display: grid; gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 17px; }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  .notice { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .top { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .top { grid-template-columns: 360px 1fr; } }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
+  .big { font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+  .unit { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  .cat { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; margin: 6px 0; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); flex: none; }
+  #map { height: 62vh; min-height: 380px; border-radius: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; display: none; }
+  details summary { cursor: pointer; color: var(--accent); font-size: 14px; margin-top: 8px; }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; color: var(--ink-2); font-size: 13px; }
+  a { color: var(--accent); }
+  .leaflet-popup-content { font-size: 14px; }
+</style>
 </head>
 <body>
-    <div class="infomatrix-bar">⭐ INFOMATRIX 2026 - YERASSYL BELGOZHA (Yeratok) - AI HEATMAP TECHNOLOGY ⭐</div>
-    
-    <div class="main-header">
-        <div class="logo-area">
-            <div class="logo">🌍</div>
-            <div class="title">
-                <h1>Pollu-Map AI Heatmap</h1>
-                <p>AI-Powered Spatial Interpolation - Full City Coverage from Just 8 Sensors</p>
-            </div>
-        </div>
-        <div class="badge">🧠 IQAir: Shows dots | Pollu-Map: Shows EVERYWHERE</div>
+<header>
+  <h1>Pollu-Map · Almaty</h1>
+  <p>Real PM2.5 readings, estimates between sensors and a 24-hour forecast, each with its measured error.</p>
+</header>
+
+<main>
+  <div id="status" class="notice" hidden></div>
+
+  <div class="top">
+    <section class="card" aria-live="polite">
+      <h2>Air near you</h2>
+      <div id="here">
+        <p class="muted">Use your location, or tap anywhere on the map.</p>
+        <button id="locate">📍 Use my location</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="map" role="application" aria-label="Map of Almaty air quality sensors"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="muted"><input type="checkbox" id="toggleShade" checked> Show estimated area</label>
+      </div>
+      <div class="legend" id="legend"></div>
+      <p class="muted" style="margin:6px 0 0">Dots are sensors. Shading is an estimate, faded 2–5 km from a sensor and left blank beyond 5 km.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 id="fcTitle">Next 24 hours, city-wide</h2>
+    <p class="muted" id="fcSub"></p>
+    <div class="chart" id="cityChart"></div>
+    <details><summary>Show as table</summary><div id="cityTable"></div></details>
+  </section>
+
+  <section class="card">
+    <h2>How accurate is this?</h2>
+    <p class="muted">We test the map and the forecast against real readings and publish the results.</p>
+    <div class="grid2">
+      <div>
+        <h3 style="font-size:15px;margin:10px 0 4px">Estimates between sensors</h3>
+        <p class="muted" id="estIntro"></p>
+        <div id="estMethods"></div>
+        <p class="muted" style="margin-top:12px">Error grows with distance from the nearest sensor:</p>
+        <div id="estBands"></div>
+      </div>
+      <div>
+        <h3 style="font-size:15px;margin:10px 0 4px">Forecast</h3>
+        <p class="muted" id="fcIntro"></p>
+        <div id="fcTable"></div>
+        <p class="muted" style="margin-top:12px">The forecast uses only past readings and time of day. It does not use weather yet, which is why errors are large.</p>
+      </div>
     </div>
+  </section>
 
-    <div class="container">
-        <!-- HEATMAP SECTION - THIS IS THE KEY DIFFERENCE! -->
-        <div class="heatmap-container">
-            <div class="heatmap-header">
-                <h2>🗺️ AI-Generated Pollution Heatmap</h2>
-                <span class="ai-badge">AI Spatial Interpolation: 8 sensors → Full city coverage</span>
-            </div>
-            
-            <div class="canvas-wrapper">
-                <canvas id="heatmapCanvas" width="1200" height="500"></canvas>
-                <!-- Sensor points overlay (showing where real sensors are) -->
-                <div id="sensorOverlay" style="position: relative; top: -500px; width: 100%; height: 500px; pointer-events: none;"></div>
-            </div>
-            
-            <div class="legend">
-                <div class="legend-gradient">
-                    <div class="gradient-bar"></div>
-                    <div class="legend-labels">
-                        <span>Good (0-35)</span>
-                        <span>Moderate (35-55)</span>
-                        <span>Unhealthy (55-150)</span>
-                        <span>Hazardous (>150)</span>
-                    </div>
-                </div>
-                <div class="legend-item">
-                    <span>⚪ White dots = Real sensor locations (8)</span>
-                </div>
-            </div>
-        </div>
+  <section class="card">
+    <h2>Limits</h2>
+    <ul class="muted" style="margin:0;padding-left:20px">
+      <li>This is an independent student project, not an official or medical service. Check official sources for health decisions.</li>
+      <li>Readings come from low-cost AirGradient sensors. They can read high in humid or foggy air and are less accurate than government reference monitors.</li>
+      <li>Categories follow the US EPA PM2.5 scale (2024), which is defined for 24-hour averages. Hourly readings are shown against it as a rough guide.</li>
+      <li>Errors measured at sensor sites cannot prove accuracy in places that have never had a sensor.</li>
+      <li>Data is updated once a day, so the latest reading may be up to a day old.</li>
+    </ul>
+  </section>
+</main>
 
-        <!-- STATS: Show AI estimation power -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value">8</div>
-                <div class="stat-label">Physical Sensors</div>
-                <div class="stat-desc">Real measurement points</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">100%</div>
-                <div class="stat-label">City Coverage</div>
-                <div class="stat-desc">AI estimates everywhere</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">10m</div>
-                <div class="stat-label">Resolution</div>
-                <div class="stat-desc">Every 10 meters</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">94%</div>
-                <div class="stat-label">AI Accuracy</div>
-                <div class="stat-desc">Cross-validation</div>
-            </div>
-        </div>
+<footer>
+  <p>Made by Yerassyl Belgozha (Yeratok). Code on <a href="https://github.com/Yeratok/Pollu-Map-v3">GitHub</a>.</p>
+  <p>Data: <a href="https://github.com/qazybekb/AirDatakz-OpenData">AirData.kz Open Air Quality Dataset for Kazakhstan</a> (Global Shapers Almaty Hub), CC BY-NC 4.0, from AirGradient sensors (Licensed under CC-BY-SA 4.0), many operated by Almaty Air Initiative. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+</footer>
 
-        <!-- AI INSIGHTS: What the heatmap reveals -->
-        <div class="insights-grid">
-            <div class="insight-card">
-                <div class="insight-title">🔥 AI-Detected Hotspots <span class="winner">BEYOND SENSORS</span></div>
-                <div id="hotspotsList">
-                    <div class="hotspot-item">
-                        <strong>Downtown Corridor</strong> (PM2.5: 65-89)<br>
-                        <small>Extends 500m beyond sensor - Traffic pattern</small>
-                    </div>
-                    <div class="hotspot-item">
-                        <strong>School Zone Plume</strong> (PM2.5: 55-78)<br>
-                        <small>Spreads 300m downwind - School buses</small>
-                    </div>
-                    <div class="hotspot-item">
-                        <strong>Industrial District</strong> (PM2.5: 45-112)<br>
-                        <small>Variable plume direction - Factory cycles</small>
-                    </div>
-                    <div class="hotspot-item">
-                        <strong>Highway Corridor</strong> (PM2.5: 45-67)<br>
-                        <small>Linear pattern along road network</small>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="insight-card">
-                <div class="insight-title">📊 What IQAir Would Show</div>
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
-                        <div style="width: 60px; height: 60px; background: #4CAF50; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">23</div>
-                        <div style="width: 60px; height: 60px; background: #f44336; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">89</div>
-                        <div style="width: 60px; height: 60px; background: #FFC107; border-radius: 50%; display: flex; align-items: center; justify-content: center;">45</div>
-                        <div style="width: 60px; height: 60px; background: #4CAF50; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">18</div>
-                    </div>
-                    <p style="margin-top: 15px; color: #7f8c8d;">IQAir: Only shows dots where sensors are</p>
-                </div>
-                <div class="insight-title" style="margin-top: 20px;">🧠 What Pollu-Map Adds</div>
-                <div class="pattern-item">
-                    <span>🏭 Industrial plume spreads east</span>
-                    <span style="color: #f44336;">+2km coverage</span>
-                </div>
-                <div class="pattern-item">
-                    <span>🏫 School pollution affects 3 blocks</span>
-                    <span style="color: #f44336;">+300m radius</span>
-                </div>
-                <div class="pattern-item">
-                    <span>🚗 Highway pollution corridor</span>
-                    <span style="color: #f44336;">+5km linear</span>
-                </div>
-            </div>
-        </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+"use strict";
+// US EPA PM2.5 categories (2024 update), upper bounds in µg/m³
+const CATS = [
+  { max: 9.0,  short: "Good", name: "Good", color: "#00e400", advice: "Air quality is satisfactory." },
+  { max: 35.4, short: "Moderate", name: "Moderate", color: "#ffff00", advice: "Unusually sensitive people may want to cut back on long or hard outdoor exercise." },
+  { max: 55.4, short: "Sensitive", name: "Unhealthy for sensitive groups", color: "#ff7e00", advice: "Children, older adults, pregnant people and people with heart or lung conditions should reduce long or hard outdoor exercise." },
+  { max: 125.4, short: "Unhealthy", name: "Unhealthy", color: "#ff0000", advice: "Everyone should reduce long or hard outdoor exercise. Sensitive groups should avoid it." },
+  { max: 225.4, short: "Very unh.", name: "Very unhealthy", color: "#8f3f97", advice: "Everyone should avoid long or hard outdoor exercise. Sensitive groups should stay indoors if they can." },
+  { max: Infinity, name: "Hazardous", color: "#7e0023", advice: "Everyone should avoid outdoor activity." },
+];
+const cat = v => CATS.find(c => v <= c.max);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = v => (v == null || isNaN(v)) ? "–" : (v < 10 ? v.toFixed(1) : Math.round(v).toString());
+// Almaty time is UTC+5; format manually so old browser time-zone data can't shift it
+const ALMATY_MS = 5 * 3600e3;
+function localTime(date, withDay) {
+  const d = new Date(date.getTime() + ALMATY_MS);
+  const hm = String(d.getUTCHours()).padStart(2, "0") + ":00";
+  if (!withDay) return hm;
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${d.getUTCDate()} ${months[d.getUTCMonth()]}, ${hm}`;
+}
+function kmBetween(a, b) {
+  const R = 6371, toR = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
 
-        <!-- SENSOR DATA TABLE -->
-        <div style="background: white; border-radius: 15px; padding: 25px; margin: 25px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-            <h2>📊 Real Sensor Locations (8 points feeding the AI)</h2>
-            <table class="sensor-table" style="width: 100%;">
-                <thead><tr><th>Location</th><th>PM2.5</th><th>Status</th><th>Influence Radius (AI)</th></tr></thead>
-                <tbody>
-                    <tr><td>Downtown</td><td>23.4</td><td>🟢 Normal</td><td>500m radius</td></tr>
-                    <tr><td><strong>School Zone</strong></td><td><strong>89.7</strong></td><td>🔴 SPIKE</td><td><strong>300m downwind plume</strong></td></tr>
-                    <tr><td>Industrial Park</td><td>45.6</td><td>🟡 Moderate</td><td>1km variable</td></tr>
-                    <tr><td>Riverside</td><td>18.2</td><td>🟢 Normal</td><td>400m radius</td></tr>
-                    <tr><td><strong>Highway</strong></td><td><strong>67.3</strong></td><td>🔴 SPIKE</td><td><strong>2km linear corridor</strong></td></tr>
-                    <tr><td>City Park</td><td>12.8</td><td>🟢 Normal</td><td>300m radius</td></tr>
-                    <tr><td>Hospital</td><td>21.5</td><td>🟢 Normal</td><td>400m radius</td></tr>
-                    <tr><td>Shopping Mall</td><td>34.2</td><td>🟡 Moderate</td><td>600m radius</td></tr>
-                </tbody>
-            </table>
-        </div>
+let DATA, usable, map, shadeLayer, hereMarker;
 
-        <!-- COMPARISON: Pollu-Map vs IQAir -->
-        <div class="comparison-section">
-            <h2 style="margin-bottom: 20px;">🏆 Pollu-Map AI Heatmap vs IQAir Dot Map</h2>
-            <table>
-                <tr><th>Feature</th><th>IQAir</th><th>Pollu-Map (AI Heatmap)</th></tr>
-                <tr><td><strong>Visualization</strong></td><td>Dots at sensor locations</td><td><span class="winner">Smooth heatmap everywhere</span></td></tr>
-                <tr><td><strong>Coverage</strong></td><td>Only where sensors are</td><td><span class="winner">Entire city (100% coverage)</span></td></tr>
-                <tr><td><strong>Resolution</strong></td><td>500m between dots</td><td><span class="winner">10m everywhere</span></td></tr>
-                <tr><td><strong>Missing Areas</strong></td><td>Large gaps in data</td><td><span class="winner">AI estimates all gaps</span></td></tr>
-                <tr><td><strong>Hotspot Detection</strong></td><td>Only at sensors</td><td><span class="winner">Plumes and corridors</span></td></tr>
-                <tr><td><strong># of Points Shown</strong></td><td>8 dots</td><td><span class="winner">14,400 pixels (1200x500 canvas)</span></td></tr>
-            </table>
-        </div>
+// Same method as the tested one in scripts/build_data.py: inverse-distance-squared
+// average of the K nearest usable sensors.
+function estimate(lat, lon) {
+  const K = DATA.settings.k_nearest;
+  const near = usable.map(s => ({ s, d: kmBetween({ lat, lon }, s) })).sort((a, b) => a.d - b.d);
+  if (!near.length) return null;
+  const nearest = near[0];
+  if (nearest.d > DATA.settings.max_estimate_km) return { tooFar: true, nearest };
+  let wsum = 0, vsum = 0;
+  for (const { s, d } of near.slice(0, K)) { const w = 1 / Math.max(d, 0.05) ** 2; wsum += w; vsum += w * s.pm25; }
+  const band = DATA.estimate_test.bands.find(b => nearest.d >= b.from_km && nearest.d < b.to_km)
+            || DATA.estimate_test.bands[DATA.estimate_test.bands.length - 1];
+  return { value: vsum / wsum, nearest, band };
+}
 
-        <!-- EXPLANATION -->
-        <div style="background: white; border-radius: 15px; padding: 30px; margin: 25px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-            <h2>🧠 How AI Creates Full Map from 8 Sensors</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
-                <div>
-                    <h3 style="color: #2c3e50; margin-bottom: 15px;">1. Inverse Distance Weighting</h3>
-                    <p style="line-height: 1.6;">Each point's pollution is estimated based on nearby sensors. Closer sensors have more influence.</p>
-                    <pre style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px;">
-Pollution(x,y) = 
-  Σ (value_i / distance_i) / 
-  Σ (1 / distance_i)</pre>
-                </div>
-                <div>
-                    <h3 style="color: #2c3e50; margin-bottom: 15px;">2. Wind Pattern Modeling</h3>
-                    <p style="line-height: 1.6;">AI detects that pollution plumes stretch downwind, creating elliptical patterns.</p>
-                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px;">
-                        <strong>Example:</strong> Industrial plume extends 1km east (downwind) but only 200m west
-                    </div>
-                </div>
-            </div>
-            <div style="margin-top: 30px; background: #667eea10; padding: 20px; border-radius: 8px;">
-                <strong>✨ Result:</strong> From 8 sensors, AI generates <strong>14,400 data points</strong> (1200x500 canvas pixels) - <strong>1,800% more information</strong> than IQAir's 8 dots!
-            </div>
-        </div>
-    </div>
+function showHere(lat, lon, label) {
+  const box = document.getElementById("here");
+  const e = estimate(lat, lon);
+  if (hereMarker) hereMarker.remove();
+  hereMarker = L.circleMarker([lat, lon], { radius: 9, color: "#191919", weight: 3, fillColor: "#ffffff", fillOpacity: 1 }).addTo(map);
+  if (!e) { box.innerHTML = `<p>No sensor data is available right now.</p>`; return; }
+  const n = e.nearest;
+  const nearestLine = `Nearest sensor: <b>${esc(n.s.name)}</b>, ${n.d.toFixed(1)} km away, read ${fmt(n.s.pm25)} µg/m³ at ${localTime(new Date(n.s.time), true)}.`;
+  if (e.tooFar) {
+    box.innerHTML = `<p class="muted">${esc(label)}</p><p><b>Not enough data here.</b> The nearest working sensor is ${n.d.toFixed(1)} km away, and we don't estimate beyond ${DATA.settings.max_estimate_km} km.</p><p class="muted">${nearestLine}</p>${locateButton()}`;
+    bindLocate(); return;
+  }
+  const c = cat(e.value);
+  const fcSensor = usable.filter(s => s.forecast).map(s => ({ s, d: kmBetween({ lat, lon }, s) })).sort((a, b) => a.d - b.d)[0];
+  box.innerHTML = `
+    <p class="muted" style="margin:0 0 4px">${esc(label)}</p>
+    <div class="big">${fmt(e.value)} <span class="unit">µg/m³ PM2.5</span></div>
+    <div class="cat"><span class="swatch" style="background:${c.color}"></span>${c.name}</div>
+    <p style="margin:4px 0 10px">${c.advice}</p>
+    <p class="muted" style="margin:0 0 6px">At this distance from a sensor, estimates in our tests were off by <b>${fmt(e.band.median_error)} µg/m³</b> or less half the time, and by more than <b>${fmt(e.band.p80_error)}</b> one time in five.</p>
+    <p class="muted" style="margin:0 0 10px">${nearestLine}</p>
+    ${fcSensor && fcSensor.d <= 3 ? `<button class="secondary" id="localFc">Show the forecast for this sensor</button>` : ""}
+    ${locateButton()}`;
+  bindLocate();
+  const lf = document.getElementById("localFc");
+  if (lf) lf.onclick = () => { drawForecast(fcSensor.s.last24, fcSensor.s.forecast, `Next 24 hours at ${fcSensor.s.name}`, true); document.getElementById("fcTitle").scrollIntoView({ behavior: "smooth" }); };
+}
+const locateButton = () => `<div class="row" style="margin-top:10px"><button class="secondary" id="locate">📍 Use my location</button></div>`;
+function bindLocate() {
+  document.getElementById("locate").onclick = () => {
+    if (!navigator.geolocation) { alertHere("Your browser can't share location. Tap the map instead."); return; }
+    navigator.geolocation.getCurrentPosition(
+      p => { map.setView([p.coords.latitude, p.coords.longitude], 13); showHere(p.coords.latitude, p.coords.longitude, "Your location"); },
+      () => alertHere("Location wasn't shared. Tap the map instead."), { timeout: 10000 });
+  };
+}
+function alertHere(msg) { document.getElementById("here").insertAdjacentHTML("afterbegin", `<p class="notice">${esc(msg)}</p>`); }
 
-    <div class="footer">
-        <h2>🏆 INFOMATRIX 2026 - Yerassyl Belgozha (Yeratok)</h2>
-        <p>AI Spatial Interpolation | 8 Sensors → Full City Heatmap | 10m Resolution Everywhere</p>
-        <p style="margin-top: 15px;">✅ IQAir: Shows dots • ✅ Pollu-Map: Shows EVERYWHERE</p>
-    </div>
+function drawShade() {
+  const pts = usable; if (!pts.length) return;
+  const pad = 0.06, step = 0.0025;
+  const lat0 = Math.min(...pts.map(s => s.lat)) - pad, lat1 = Math.max(...pts.map(s => s.lat)) + pad;
+  const lon0 = Math.min(...pts.map(s => s.lon)) - pad, lon1 = Math.max(...pts.map(s => s.lon)) + pad;
+  const W = Math.ceil((lon1 - lon0) / step), H = Math.ceil((lat1 - lat0) / step);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H);
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const lat = lat1 - (y + 0.5) * step, lon = lon0 + (x + 0.5) * step;
+    const e = estimate(lat, lon);
+    if (!e || e.tooFar) continue;
+    const [r, g, b] = rgb(cat(e.value).color), i = (y * W + x) * 4;
+    img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b;
+    img.data[i + 3] = e.nearest.d <= 2 ? 150 : 70;
+  }
+  ctx.putImageData(img, 0, 0);
+  shadeLayer = L.imageOverlay(cv.toDataURL(), [[lat0, lon0], [lat1, lon1]], { opacity: 0.85, interactive: false }).addTo(map);
+}
 
-    <script>
-        // ===========================================
-        // AI HEATMAP GENERATION
-        // ===========================================
-        const canvas = document.getElementById('heatmapCanvas');
-        const ctx = canvas.getContext('2d');
-        
-        // Sensor data (8 locations)
-        const sensors = [
-            { x: 200, y: 150, value: 23.4, type: 'normal', name: 'Downtown' },
-            { x: 500, y: 250, value: 89.7, type: 'spike', name: 'School Zone' },
-            { x: 800, y: 100, value: 45.6, type: 'moderate', name: 'Industrial' },
-            { x: 300, y: 400, value: 18.2, type: 'normal', name: 'Riverside' },
-            { x: 700, y: 350, value: 67.3, type: 'spike', name: 'Highway' },
-            { x: 150, y: 300, value: 12.8, type: 'normal', name: 'Park' },
-            { x: 450, y: 450, value: 21.5, type: 'normal', name: 'Hospital' },
-            { x: 600, y: 200, value: 34.2, type: 'moderate', name: 'Mall' }
-        ];
+function drawSensors() {
+  for (const s of DATA.stations) {
+    const bad = s.stale || s.suspect, c = cat(s.pm25);
+    const m = L.circleMarker([s.lat, s.lon], {
+      radius: 6, weight: 2, color: bad ? "#8a8a8a" : "#191919", dashArray: bad ? "2 3" : null,
+      fillColor: bad ? "#cccccc" : c.color, fillOpacity: 1,
+    }).addTo(map);
+    const note = s.stale ? `<br><i>Not updated for ${s.age_hours} h, so not used for estimates.</i>`
+               : s.suspect ? `<br><i>Often disagrees with nearby sensors, so not used for estimates.</i>` : "";
+    m.bindPopup(`<b>${esc(s.name)}</b><br>${fmt(s.pm25)} µg/m³ · ${c.name}<br><span style="color:#666">${localTime(new Date(s.time), true)} Almaty time</span>${note}`);
+    m.on("click", e => L.DomEvent.stopPropagation(e));
+  }
+}
 
-        // Wind direction (east/southeast)
-        const windDir = { x: 0.8, y: 0.3 }; // Plumes stretch this way
+// Past 24 h (solid) and next 24 h forecast (dashed) on one axis
+let fcArgs;
+function drawForecast(past, fc, title, isSensor) {
+  fcArgs = [past, fc, title, isSensor];
+  document.getElementById("fcTitle").textContent = title;
+  const asOf = new Date(DATA.data_as_of);
+  document.getElementById("fcSub").textContent = isSensor
+    ? `Forecast from readings up to ${localTime(asOf, true)} Almaty time. Shown for one sensor; see the test results below for typical errors.`
+    : `Median of all sensors. Forecast made from readings up to ${localTime(asOf, true)} Almaty time.`;
+  const el = document.getElementById("cityChart");
+  if (!fc) { el.innerHTML = `<p class="muted">No forecast available.</p>`; return; }
+  const pts = [];
+  past.forEach((v, i) => pts.push({ t: new Date(asOf.getTime() - (past.length - 1 - i) * 3600e3), v, kind: "Measured" }));
+  fc.forEach((v, i) => pts.push({ t: new Date(asOf.getTime() + (i + 1) * 3600e3), v, kind: "Forecast" }));
+  const W = Math.max(340, Math.min(760, el.clientWidth || 760)), H = W < 500 ? 220 : 240, L0 = 40, R0 = 70, T0 = 12, B0 = 28;
+  const vmax = Math.max(40, ...pts.filter(p => p.v != null).map(p => p.v)) * 1.08;
+  const X = i => L0 + (i / (pts.length - 1)) * (W - L0 - R0), Y = v => T0 + (1 - v / vmax) * (H - T0 - B0);
+  const ticks = []; const stepT = vmax > 150 ? 50 : vmax > 60 ? 25 : 10;
+  for (let v = 0; v <= vmax; v += stepT) ticks.push(v);
+  const path = arr => { let d = "", pen = false; for (const [i, p] of arr) { if (p.v == null) { pen = false; continue; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(p.v).toFixed(1); pen = true; } return d; };
+  const idx = pts.map((p, i) => [i, p]);
+  const split = past.length - 1;
+  const pastPath = path(idx.filter(([i]) => i <= split));
+  const fcPath = path(idx.filter(([i]) => i >= split).map(([i, p]) => [i, i === split ? past[past.length - 1] != null ? p : { v: null } : p]));
+  const xLabels = pts.map((p, i) => i % (W < 500 ? 12 : 6) === 0 ? `<text x="${X(i)}" y="${H - 8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".65">${localTime(p.t)}</text>` : "").join("");
+  // reference band lines for category bounds that fall inside the chart
+  const catLines = CATS.filter(c => c.max < vmax).map(c => `<line x1="${L0}" x2="${W - R0}" y1="${Y(c.max)}" y2="${Y(c.max)}" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="2 4"/><text x="${W - R0 + 4}" y="${Y(c.max) + 4}" font-size="10" fill="currentColor" opacity=".55">${c.short} ≤${c.max}</text>`).join("");
+  el.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}" style="color:var(--ink)">
+      ${ticks.map(v => `<line x1="${L0}" x2="${W - R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".08"/><text x="${L0 - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".65">${v}</text>`).join("")}
+      ${catLines}
+      <line x1="${X(split)}" x2="${X(split)}" y1="${T0}" y2="${H - B0}" stroke="currentColor" stroke-opacity=".35"/>
+      <text x="${X(split) - 4}" y="${T0 + 10}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">Measured</text>
+      <text x="${X(split) + 4}" y="${T0 + 10}" font-size="11" fill="currentColor" opacity=".7">Forecast</text>
+      <path d="${pastPath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${fcPath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      ${xLabels}
+      <text x="${L0 - 6}" y="${T0 - 2}" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">µg/m³</text>
+      <line id="cross" y1="${T0}" y2="${H - B0}" stroke="currentColor" stroke-opacity=".4" visibility="hidden"/>
+      <circle id="dot" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>
+      <rect id="hit" x="${L0}" y="0" width="${W - L0 - R0}" height="${H}" fill="transparent"/>
+    </svg><div class="tip" id="tip"></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector("#tip"), cross = el.querySelector("#cross"), dot = el.querySelector("#dot");
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * (W / r.width);
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((sx - L0) / (W - L0 - R0) * (pts.length - 1))));
+    const p = pts[i];
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
+    if (p.v != null) { dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(p.v)); dot.setAttribute("visibility", "visible"); } else dot.setAttribute("visibility", "hidden");
+    tip.style.display = "block";
+    tip.innerHTML = `<b>${localTime(p.t, true)}</b><br>${p.kind}: ${p.v == null ? "no data" : fmt(p.v) + " µg/m³ · " + cat(p.v).name}`;
+    const px = X(i) * r.width / W; tip.style.left = Math.min(px + 12, r.width - tip.offsetWidth - 4) + "px"; tip.style.top = "8px";
+  };
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+  document.getElementById("cityTable").innerHTML = `<table><tr><th>Almaty time</th><th></th><th class="num">PM2.5 µg/m³</th><th>Category</th></tr>${pts.map(p => `<tr><td>${localTime(p.t, true)}</td><td>${p.kind}</td><td class="num">${fmt(p.v)}</td><td>${p.v == null ? "" : cat(p.v).name}</td></tr>`).join("")}</table>`;
+}
 
-        // Generate heatmap using AI interpolation
-        function generateHeatmap() {
-            const width = canvas.width;
-            const height = canvas.height;
-            const imageData = ctx.createImageData(width, height);
-            
-            for (let y = 0; y < height; y++) {
-                for (let x = 0; x < width; x++) {
-                    let totalWeight = 0;
-                    let totalValue = 0;
-                    
-                    // Calculate influence from each sensor
-                    sensors.forEach(sensor => {
-                        // Distance with wind distortion (plume effect)
-                        const dx = (x - sensor.x) * (1 - windDir.x * 0.3);
-                        const dy = (y - sensor.y) * (1 - windDir.y * 0.3);
-                        const distance = Math.sqrt(dx*dx + dy*dy);
-                        
-                        // Weight decreases with distance
-                        if (distance < 300) {
-                            const weight = Math.pow(1 - distance/300, 2);
-                            totalWeight += weight;
-                            totalValue += sensor.value * weight;
-                        }
-                    });
-                    
-                    // Calculate final value
-                    let value = totalWeight > 0 ? totalValue / totalWeight : 30;
-                    
-                    // Add some natural variation
-                    value += (Math.random() - 0.5) * 5;
-                    
-                    // Ensure minimum
-                    value = Math.max(10, Math.min(200, value));
-                    
-                    // Color mapping
-                    let r, g, b;
-                    if (value < 35) { // Good - Green
-                        const t = value / 35;
-                        r = 76 + (255-76) * t;
-                        g = 175 + (255-175) * t;
-                        b = 80 + (255-80) * t;
-                    } else if (value < 55) { // Moderate - Yellow
-                        const t = (value - 35) / 20;
-                        r = 255;
-                        g = 255;
-                        b = 0 + (255-0) * (1-t);
-                    } else if (value < 150) { // Unhealthy - Orange to Red
-                        const t = (value - 55) / 95;
-                        r = 255;
-                        g = 255 * (1 - t * 0.7);
-                        b = 0;
-                    } else { // Hazardous - Purple
-                        const t = Math.min(1, (value - 150) / 100);
-                        r = 155 + (100) * t;
-                        g = 89 + (0) * t;
-                        b = 182 + (73) * t;
-                    }
-                    
-                    // Set pixel
-                    const index = (y * width + x) * 4;
-                    imageData.data[index] = Math.min(255, r);
-                    imageData.data[index + 1] = Math.min(255, g);
-                    imageData.data[index + 2] = Math.min(255, b);
-                    imageData.data[index + 3] = 255;
-                }
-            }
-            
-            ctx.putImageData(imageData, 0, 0);
-            
-            // Draw sensor points overlay
-            const overlay = document.getElementById('sensorOverlay');
-            overlay.innerHTML = '';
-            sensors.forEach(sensor => {
-                const dot = document.createElement('div');
-                dot.className = 'sensor-point';
-                dot.style.left = (sensor.x / canvas.width * 100) + '%';
-                dot.style.top = (sensor.y / canvas.height * 100) + '%';
-                dot.style.background = sensor.type === 'spike' ? '#f44336' : (sensor.type === 'moderate' ? '#FFC107' : '#4CAF50');
-                dot.setAttribute('data-value', `${sensor.name}: ${sensor.value} µg/m³`);
-                overlay.appendChild(dot);
-            });
-        }
+function drawTests() {
+  const et = DATA.estimate_test;
+  document.getElementById("estIntro").textContent =
+    `We hid each sensor in turn and estimated its reading from the others: ${et.tests.toLocaleString("en")} tests over the last ${et.days} days.`;
+  document.getElementById("estMethods").innerHTML = `<table><tr><th>Method</th><th class="num">Typical error</th><th class="num">Average error</th></tr>${et.methods.map(m => `<tr><td>${esc(m.name)}</td><td class="num">${fmt(m.median_error)}</td><td class="num">${fmt(m.mae)}</td></tr>`).join("")}</table><p class="muted" style="margin:6px 0 0">Errors in µg/m³. Typical = median: half of estimates were closer than this.</p>`;
+  document.getElementById("estBands").innerHTML = `<table><tr><th>Nearest sensor</th><th class="num">Typical error</th><th class="num">1 in 5 off by more than</th></tr>${et.bands.map(b => `<tr><td>${b.from_km}–${b.to_km} km</td><td class="num">${fmt(b.median_error)}</td><td class="num">${fmt(b.p80_error)}</td></tr>`).join("")}</table>`;
+  const ft = DATA.forecast_test;
+  document.getElementById("fcIntro").textContent =
+    `We trained the forecast without the last ${ft.days} days, then compared it with what sensors actually measured, and with simply assuming the air stays the same as now.`;
+  document.getElementById("fcTable").innerHTML = `<table><tr><th>Hours ahead</th><th class="num">Forecast error</th><th class="num">"Same as now" error</th><th class="num">Better by</th></tr>${ft.horizons.map(h => `<tr><td>${h.hours}</td><td class="num">${fmt(h.model_error)}</td><td class="num">${fmt(h.same_as_now_error)}</td><td class="num">${h.improvement_pct > 0 ? h.improvement_pct + "%" : "no better"}</td></tr>`).join("")}</table><p class="muted" style="margin:6px 0 0">Average error in µg/m³ across all sensors.</p>`;
+}
 
-        // Animate heatmap updates
-        function updateHeatmap() {
-            // Slightly change sensor values
-            sensors.forEach(s => {
-                if (s.type === 'spike') {
-                    s.value = 70 + Math.random() * 30;
-                } else if (s.type === 'moderate') {
-                    s.value = 40 + Math.random() * 15;
-                } else {
-                    s.value = 15 + Math.random() * 15;
-                }
-            });
-            
-            // Occasionally create new spike
-            if (Math.random() > 0.7) {
-                const randomSensor = Math.floor(Math.random() * sensors.length);
-                sensors[randomSensor].type = 'spike';
-                sensors[randomSensor].value = 70 + Math.random() * 50;
-            }
-            
-            generateHeatmap();
-        }
+function drawLegend() {
+  document.getElementById("legend").innerHTML = CATS.map((c, i) =>
+    `<span><span class="swatch" style="background:${c.color}"></span>${c.name} ${i === 0 ? "0–9" : (CATS[i - 1].max + 0.1) + (c.max === Infinity ? "+" : "–" + c.max)}</span>`).join("") +
+    `<span><span class="swatch" style="background:#ccc;border-style:dashed"></span>Not used (stale or unreliable)</span>`;
+}
 
-        // Initialize
-        generateHeatmap();
-        setInterval(updateHeatmap, 5000); // Update every 5 seconds
-
-        // Add click interaction
-        canvas.addEventListener('click', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-            
-            // Find closest sensor
-            let closest = null;
-            let minDist = Infinity;
-            sensors.forEach(sensor => {
-                const dist = Math.hypot(x - sensor.x, y - sensor.y);
-                if (dist < minDist) {
-                    minDist = dist;
-                    closest = sensor;
-                }
-            });
-            
-            // Estimate value at clicked point
-            let totalWeight = 0, totalValue = 0;
-            sensors.forEach(sensor => {
-                const dist = Math.hypot(x - sensor.x, y - sensor.y);
-                if (dist < 200) {
-                    const weight = Math.pow(1 - dist/200, 2);
-                    totalWeight += weight;
-                    totalValue += sensor.value * weight;
-                }
-            });
-            const estimatedValue = totalWeight > 0 ? totalValue / totalWeight : 30;
-            
-            alert(`📍 Clicked Location\nAI-Estimated PM2.5: ${estimatedValue.toFixed(1)} µg/m³\nClosest sensor: ${closest.name} (${closest.value} µg/m³)\n\nAI calculated this from ${Math.round(totalWeight)} nearby sensors!`);
-        });
-    </script>
+async function init() {
+  map = L.map("map", { zoomControl: true }).setView([43.25, 76.92], 11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+  drawLegend(); bindLocate();
+  try {
+    const res = await fetch("data/almaty.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    DATA = await res.json();
+  } catch (e) {
+    const st = document.getElementById("status"); st.hidden = false;
+    st.textContent = "Couldn't load sensor data. Please try again later."; return;
+  }
+  usable = DATA.stations.filter(s => !s.stale && !s.suspect);
+  const asOf = new Date(DATA.data_as_of), ageH = (Date.now() - asOf) / 3600e3;
+  const st = document.getElementById("status"); st.hidden = false;
+  st.textContent = `Latest readings: ${localTime(asOf, true)} Almaty time, from ${usable.length} sensors.` +
+    (ageH > 36 ? ` The data source hasn't updated for ${Math.round(ageH / 24)} days, so this may not reflect the air now.` : " Updated once a day.");
+  drawShade(); drawSensors(); drawTests();
+  const cityPast = Array.from({ length: 24 }, (_, i) => {
+    const vals = usable.map(s => s.last24[i]).filter(v => v != null).sort((a, b) => a - b);
+    return vals.length ? vals[Math.floor(vals.length / 2)] : null;
+  });
+  drawForecast(cityPast, DATA.city_forecast, "Next 24 hours, city-wide", false);
+  map.on("click", e => showHere(e.latlng.lat, e.latlng.lng, "Selected point"));
+  document.getElementById("toggleShade").onchange = e => e.target.checked ? shadeLayer.addTo(map) : shadeLayer.remove();
+}
+init();
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => fcArgs && drawForecast(...fcArgs), 200); });
+</script>
 </body>
 </html>
